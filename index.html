@@ -1,0 +1,1044 @@
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test à blanc — Architecture logicielle</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --paper: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d8dee9;
+      --accent: #2563eb;
+      --accent2: #0f766e;
+      --danger: #dc2626;
+      --warn: #b45309;
+      --ok: #047857;
+      --code: #111827;
+      --codebg: #eef2ff;
+      --shadow: 0 18px 40px rgba(15, 23, 42, .10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0, transparent 30%), var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    header {
+      padding: 48px 24px 24px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 60%, #0f766e);
+      color: white;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      align-items: end;
+    }
+
+    h1, h2, h3 { line-height: 1.15; margin: 0 0 12px; }
+    h1 { font-size: clamp(2rem, 5vw, 4.2rem); letter-spacing: -0.06em; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -0.035em; }
+    h3 { font-size: 1.1rem; }
+
+    .lead { font-size: 1.1rem; color: rgba(255,255,255,.86); max-width: 760px; }
+    .tagline { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .tag { padding: 7px 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: rgba(255,255,255,.9); background: rgba(255,255,255,.08); font-size: .88rem; }
+
+    .panel {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .panel strong { display:block; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; margin-bottom: 8px; }
+    .timer { font-size: 2.5rem; font-weight: 800; letter-spacing: -.04em; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      align-items: center;
+    }
+
+    .nav-inner a, button {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: .88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    button.soft { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    button.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 70px; }
+
+    section {
+      margin: 28px 0;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 24px 24px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+    }
+
+    .section-meta { color: var(--muted); font-weight: 650; }
+    .content { padding: 22px 24px 26px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin: 18px 0;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .q-title { font-weight: 800; font-size: 1.05rem; }
+    .pts { color: var(--accent); font-weight: 900; white-space: nowrap; }
+    .q-body { padding: 18px; }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      font: 0.95rem/1.45 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      resize: vertical;
+      background: #fbfdff;
+      color: var(--ink);
+      margin-top: 10px;
+    }
+
+    input[type="number"] {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      width: 90px;
+      font-weight: 700;
+    }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 850;
+      color: #166534;
+    }
+
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: var(--code);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    code.inline { background: var(--codebg); color: #3730a3; padding: .15rem .35rem; border-radius: 7px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .95rem; }
+    th, td { border: 1px solid var(--line); padding: 10px; vertical-align: top; }
+    th { background: #f1f5f9; text-align: left; }
+
+    .callout {
+      border-left: 5px solid var(--accent);
+      background: #eff6ff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+
+    .warn { border-left-color: var(--warn); background: #fff7ed; }
+    .ok { border-left-color: var(--ok); background: #ecfdf5; }
+
+    ul.compact { margin-top: 8px; }
+    ul.compact li { margin: 4px 0; }
+
+    .scorebar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+      margin-top: 16px;
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      header { padding-top: 34px; }
+    }
+
+    @media print {
+      body { background: white; color: black; }
+      header, nav, .scorebar, textarea, button, details { display: none !important; }
+      main { padding: 0; max-width: none; }
+      section, .question { box-shadow: none; break-inside: avoid; border-color: #aaa; }
+      .print-only { display: block; }
+      .content { padding: 14px; }
+      .q-body::after { content: "\A\A................................................................................................................\A\A................................................................................................................\A\A................................................................................................................"; white-space: pre-wrap; color: #777; }
+      a { color: black; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <h1>Test à blanc — Architecture logicielle</h1>
+        <p class="lead">Version complète basée sur le zip du cours : introduction, qualité logicielle, UML, diagrammes de classes, couches, couplage/cohésion, SOLID, choix d’architecture, patterns, journalisation, exceptions et lectures complémentaires.</p>
+        <div class="tagline">
+          <span class="tag">Durée conseillée : 90 min</span>
+          <span class="tag">Total : 100 pts</span>
+          <span class="tag">Mode examen + corrigé repliable</span>
+          <span class="tag">Réponses sauvegardées localement</span>
+        </div>
+      </div>
+      <div class="panel">
+        <strong>Chrono</strong>
+        <div class="timer" id="timer">90:00</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="primary" onclick="startTimer()">Start</button>
+          <button onclick="pauseTimer()">Pause</button>
+          <button onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#index">Index</a>
+      <a href="#partie-a">A. Fondations</a>
+      <a href="#partie-b">B. UML</a>
+      <a href="#partie-c">C. Conception</a>
+      <a href="#partie-d">D. Architectures</a>
+      <a href="#partie-e">E. Logs</a>
+      <a href="#partie-f">F. Mini-cas</a>
+      <a href="#bonus">Bonus</a>
+      <button class="soft" onclick="toggleCorrections(true)">Afficher corrigés</button>
+      <button onclick="toggleCorrections(false)">Masquer corrigés</button>
+      <button onclick="window.print()">Imprimer</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="index">
+      <div class="section-head">
+        <h2>Index du cours couvert</h2>
+        <p class="section-meta">À réviser avant de lancer le test.</p>
+      </div>
+      <div class="content grid">
+        <div class="card">
+          <h3>Ch. 0 — Introduction</h3>
+          <ul class="compact">
+            <li>Définition de l’architecture logicielle.</li>
+            <li>Architecture vs conception.</li>
+            <li>Buts : évolution, maintenance, coût, qualité, productivité.</li>
+            <li>Problèmes évités : plat de spaghetti, big ball of mud, dette technique.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ch. 1 — Qualité logicielle</h3>
+          <ul class="compact">
+            <li>Qualité interne / externe, ISO/IEC 25010.</li>
+            <li>Dette technique, entropie logicielle, complexité.</li>
+            <li>Clean code, tests, code smells.</li>
+            <li>Rigueur, modularité, abstraction, anticipation du changement.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ch. 2 — UML</h3>
+          <ul class="compact">
+            <li>Modèle, abstraction, modes UML : esquisse, plan, langage de programmation.</li>
+            <li>Diagrammes statiques et dynamiques.</li>
+            <li>Cas d’utilisation, classes, objets, activités, séquence, états, paquetages.</li>
+            <li>Classe, attribut, opération, visibilité, multiplicité.</li>
+            <li>Association, classe-association, agrégation, composition, généralisation, interface.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ch. 3 — Principes de conception</h3>
+          <ul class="compact">
+            <li>Architecture n-tier et responsabilités des couches.</li>
+            <li>Couplage faible / fort, cohésion faible / forte.</li>
+            <li>SOLID : SRP, OCP, LSP, ISP, DIP.</li>
+            <li>KISS, YAGNI, DRY, séparation des préoccupations, loi de Déméter, IoC, règle du Scout, principe de robustesse.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ch. 4 — Choix d’architecture</h3>
+          <ul class="compact">
+            <li>Critères : agilité, déploiement, testabilité, performance, scalabilité, élasticité, facilité de développement.</li>
+            <li>Monolithe, client-serveur, n-tier, hexagonale, EDA, microkernel, SOA, microservices.</li>
+            <li>Patterns : couple problème-solution, design patterns, idiomes, patterns d’architecture.</li>
+            <li>REST/stateless, API technology-agnostic, communication inter-services.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Journalisation + docs annexes</h3>
+          <ul class="compact">
+            <li>Logs : objectifs, niveaux, appenders, filtres, root logger, additivity, rolling files.</li>
+            <li>Exceptions Java : checked, unchecked, errors.</li>
+            <li>Scalabilité vs élasticité.</li>
+            <li>CUPID : composable, Unix philosophy, predictable, idiomatic, domain-based.</li>
+            <li>IA : outil d’assistance, mais nécessité de comprendre les concepts pour guider et valider.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="consignes">
+      <div class="section-head">
+        <h2>Consignes</h2>
+        <p class="section-meta">Barème : 100 points. Note indicative : 1 + 5 × points / 100.</p>
+      </div>
+      <div class="content">
+        <div class="callout warn">
+          Fais d’abord le test en masquant les corrigés. Les blocs “Corrigé attendu” sont là pour l’auto-correction après coup.
+        </div>
+        <div class="scorebar">
+          <label><strong>Points obtenus :</strong> <input type="number" id="points" min="0" max="100" value="0" oninput="calcGrade()"></label>
+          <span><strong>Note indicative :</strong> <span id="grade">1.0</span> / 6</span>
+          <button class="danger" onclick="clearAnswers()">Effacer mes réponses</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="partie-a">
+      <div class="section-head">
+        <h2>Partie A — Fondations, qualité et dette technique</h2>
+        <p class="section-meta">18 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q1 — Architecture logicielle vs conception logicielle</div><div class="pts">6 pts</div></div>
+          <div class="q-body">
+            <p>Explique la différence entre <strong>architecture logicielle</strong> et <strong>conception logicielle</strong>. Ajoute ensuite quatre objectifs principaux de l’architecture logicielle.</p>
+            <textarea data-q="q1" placeholder="Réponse Q1..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Architecture : vision haut niveau, structure/squelette, choix structurants, décisions difficiles à changer.</li>
+                <li>Conception : niveau plus fin, fonctionnement interne des sous-parties/classes/modules.</li>
+                <li>Objectifs : traduire les besoins, stabilité/robustesse, faciliter maintenance et évolution, contenir les coûts, guider les développeurs, améliorer qualité/productivité, éviter le plat de spaghetti/big ball of mud.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q2 — Qualité logicielle, dette technique et entropie</div><div class="pts">8 pts</div></div>
+          <div class="q-body">
+            <p>Réponds précisément :</p>
+            <ol>
+              <li>Différence entre qualité interne et qualité externe.</li>
+              <li>Donne quatre caractéristiques de qualité ISO/IEC 25010.</li>
+              <li>Définis la dette technique.</li>
+              <li>Explique l’entropie logicielle et pourquoi elle augmente avec les changements.</li>
+            </ol>
+            <textarea data-q="q2" placeholder="Réponse Q2..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Qualité externe : perçue par utilisateurs/clients : fonctionnalités, fiabilité, ergonomie, support, documentation utilisateur, intégration.</li>
+                <li>Qualité interne : code/architecture : maintenabilité, modularité, lisibilité, performance, portabilité, documentation technique, robustesse, choix technologiques.</li>
+                <li>ISO/IEC 25010 : fonctionnalité, fiabilité, performance, utilisabilité, sécurité, compatibilité, maintenabilité, portabilité.</li>
+                <li>Dette technique : coût futur créé par des choix rapides ou mauvais qui augmentent la complexité et ralentissent l’évolution.</li>
+                <li>Entropie : désorganisation croissante d’un logiciel modifié sans entretien/refactoring ; chaque changement peut créer du désordre, des régressions, du couplage ou de la complexité.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q3 — Clean code, tests et code smells</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Donne :</p>
+            <ul>
+              <li>4 règles de clean code ;</li>
+              <li>3 qualités d’un bon test ;</li>
+              <li>3 code smells et leur conséquence.</li>
+            </ul>
+            <textarea data-q="q3" placeholder="Réponse Q3..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Clean code : KISS, DRY, noms explicites, fonctions courtes, une seule responsabilité, pas d’effet de bord, commentaires utiles, constantes au lieu de nombres magiques, conventions du langage.</li>
+                <li>Tests : rapides, indépendants, répétables, auto-validants, lisibles, utiles, automatisables.</li>
+                <li>Smells : rigidité → changement en cascade ; fragilité → régressions ; immobilité → difficile à réutiliser ; opacité → difficile à comprendre ; complexité inutile ; répétitions inutiles.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-b">
+      <div class="section-head">
+        <h2>Partie B — UML et diagrammes de classes</h2>
+        <p class="section-meta">22 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q4 — Modélisation UML</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Explique :</p>
+            <ol>
+              <li>Pourquoi modéliser un système ?</li>
+              <li>Pourquoi UML est un langage et non une méthode ?</li>
+              <li>Les trois modes d’utilisation d’UML.</li>
+            </ol>
+            <textarea data-q="q4" placeholder="Réponse Q4..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Modéliser : simplifier la réalité, choisir un niveau d’abstraction, comprendre un système complexe, communiquer, anticiper les problèmes, documenter.</li>
+                <li>UML définit une syntaxe/sémantique de diagrammes, pas un processus ni un ordre d’étapes.</li>
+                <li>Esquisse : informel, incomplet, exploration/communication ; plan : complet, structuré, utilisable par un développeur ; langage de programmation : diagrammes compilables/générables en code.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q5 — Choisir le bon diagramme UML</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Associe chaque besoin au diagramme UML le plus adapté :</p>
+            <table>
+              <tbody><tr><th>Besoin</th><th>Diagramme attendu</th></tr>
+              <tr><td>Montrer les acteurs et actions possibles d’un système</td><td></td></tr>
+              <tr><td>Montrer les classes, attributs, opérations et relations</td><td></td></tr>
+              <tr><td>Montrer l’ordre des échanges entre objets</td><td></td></tr>
+              <tr><td>Montrer les états possibles d’un objet</td><td></td></tr>
+              <tr><td>Montrer un processus métier avec décisions et parallélisme</td><td></td></tr>
+              <tr><td>Montrer l’organisation des packages/namespaces</td><td></td></tr>
+            </tbody></table>
+            <textarea data-q="q5" placeholder="Réponse Q5..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Cas d’utilisation.</li>
+                <li>Diagramme de classes.</li>
+                <li>Diagramme de séquence ou communication.</li>
+                <li>Diagramme d’états-transitions.</li>
+                <li>Diagramme d’activité.</li>
+                <li>Diagramme de paquetages.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q6 — Diagramme de cas d’utilisation</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Explique la différence entre <code class="inline">include</code>, <code class="inline">extend</code> et généralisation dans un diagramme de cas d’utilisation. Donne un exemple pour chacun.</p>
+            <textarea data-q="q6" placeholder="Réponse Q6..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Include : comportement obligatoire réutilisé. Exemple : “Passer commande” inclut “S’authentifier” ou “Valider paiement”.</li>
+                <li>Extend : comportement optionnel/conditionnel. Exemple : “Appliquer code promo” étend “Passer commande”.</li>
+                <li>Généralisation : spécialisation d’un acteur ou cas. Exemple : “Payer par carte” est une sorte de “Payer”.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q7 — Classes, attributs, opérations, visibilité et multiplicité</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Pour une classe <code class="inline">Utilisateur</code>, écris une notation UML textuelle contenant :</p>
+            <ul>
+              <li>un attribut privé <code class="inline">email : String</code> ;</li>
+              <li>un attribut privé dérivé <code class="inline">age : int</code> ;</li>
+              <li>une opération publique <code class="inline">changerMotDePasse()</code> ;</li>
+              <li>une opération protégée <code class="inline">verifierDroits()</code> retournant un booléen.</li>
+            </ul>
+            <p>Explique aussi <code class="inline">1</code>, <code class="inline">0..1</code>, <code class="inline">0..*</code>, <code class="inline">1..*</code>.</p>
+            <textarea data-q="q7" placeholder="Réponse Q7..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <pre>Utilisateur
+--------------------------------
+- email : String
+- /age : int
+--------------------------------
++ changerMotDePasse() : void
+# verifierDroits() : boolean</pre>
+              <ul>
+                <li><code class="inline">1</code> : exactement un.</li>
+                <li><code class="inline">0..1</code> : zéro ou un, optionnel.</li>
+                <li><code class="inline">0..*</code> : zéro à plusieurs.</li>
+                <li><code class="inline">1..*</code> : au moins un.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q8 — Association, agrégation, composition</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Classe chaque relation et justifie :</p>
+            <table>
+              <tbody><tr><th>Relation</th><th>Type + justification</th></tr>
+              <tr><td>Commande — LigneCommande</td><td></td></tr>
+              <tr><td>Voiture — Moteur</td><td></td></tr>
+              <tr><td>Étudiant — Cours</td><td></td></tr>
+              <tr><td>Entreprise — Personne</td><td></td></tr>
+            </tbody></table>
+            <p>Explique l’impact d’une composition en base de données.</p>
+            <textarea data-q="q8" placeholder="Réponse Q8..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Commande/LigneCommande : composition ; la ligne n’a pas de sens sans commande.</li>
+                <li>Voiture/Moteur : souvent agrégation/composition selon contexte ; moteur peut exister comme pièce séparée, donc agrégation défendable.</li>
+                <li>Étudiant/Cours : association ; aucun cycle de vie dépendant.</li>
+                <li>Entreprise/Personne : association, éventuellement classe-association “Emploi”.</li>
+                <li>DB : clé étrangère obligatoire côté partie faible, suppression en cascade possible, contrainte d’intégrité, impossibilité d’une ligne orpheline.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q9 — Interfaces, classes abstraites et classe-association</div><div class="pts">3 pts</div></div>
+          <div class="q-body">
+            <p>Explique quand utiliser :</p>
+            <ul>
+              <li>une interface ;</li>
+              <li>une classe abstraite ;</li>
+              <li>une classe-association.</li>
+            </ul>
+            <textarea data-q="q9" placeholder="Réponse Q9..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Interface : contrat de services, opérations sans état métier, découplage, utile en Java pour compenser l’absence d’héritage multiple.</li>
+                <li>Classe abstraite : super-classe partielle avec attributs et/ou opérations communes, non instanciable, spécialisable.</li>
+                <li>Classe-association : quand une relation plusieurs-à-plusieurs possède ses propres attributs, par exemple Personne—Entreprise avec dateEmbauche, fonction, salaire.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-c">
+      <div class="section-head">
+        <h2>Partie C — Couches, couplage/cohésion et bonnes pratiques</h2>
+        <p class="section-meta">22 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q10 — Architecture en couches / n-tier</div><div class="pts">6 pts</div></div>
+          <div class="q-body">
+            <p>Décris les responsabilités des couches suivantes et donne une règle importante de dépendance entre couches :</p>
+            <ul>
+              <li>Présentation</li>
+              <li>Services</li>
+              <li>Métier</li>
+              <li>Persistance</li>
+              <li>Physique / base de données</li>
+            </ul>
+            <textarea data-q="q10" placeholder="Réponse Q10..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Présentation : UI, saisie, formatage, validation de premier niveau, logique d’affichage/enchaînement d’écrans.</li>
+                <li>Services : façade applicative, transactions métier A→Z, exposition API/Web Services.</li>
+                <li>Métier : modèle de domaine, règles de gestion, concepts manipulés.</li>
+                <li>Persistance : accès et mémorisation des données, CRUD, connexion DB, ORM, transactions DB.</li>
+                <li>Physique : référentiels concrets : DB, fichiers, LDAP, REST/SOAP, bus.</li>
+                <li>Règle : chaque couche ne connaît idéalement que la couche directement inférieure ; jamais l’inverse.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q11 — Couplage et cohésion</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Explique :</p>
+            <ol>
+              <li>couplage fort vs faible ;</li>
+              <li>cohésion forte vs faible ;</li>
+              <li>pourquoi on cherche généralement forte cohésion + faible couplage ;</li>
+              <li>trois moyens de réduire le couplage.</li>
+            </ol>
+            <textarea data-q="q11" placeholder="Réponse Q11..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Couplage : interdépendance entre modules. Fort = changements à effets de bord ; faible = modules plus indépendants/testables/réutilisables.</li>
+                <li>Cohésion : force du lien entre éléments internes d’un module. Forte = éléments dédiés à une même responsabilité ; faible = module fourre-tout.</li>
+                <li>But : maintenance, lisibilité, tests, réutilisation, évolution plus simples.</li>
+                <li>Réduction : interfaces/abstractions, IoC/injection de dépendances, séparation en couches, loi de Déméter, composition/héritage correctement utilisés, APIs stables.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q12 — SOLID en situation</div><div class="pts">7 pts</div></div>
+          <div class="q-body">
+            <p>Pour chaque cas, donne le principe SOLID concerné et une correction possible.</p>
+            <table>
+              <tbody><tr><th>Cas</th><th>Principe + correction</th></tr>
+              <tr><td>Une classe <code class="inline">UserManager</code> valide les données, sauvegarde en DB, envoie des emails et génère des PDF.</td><td></td></tr>
+              <tr><td>À chaque nouveau type de paiement, on ajoute un <code class="inline">else if</code> dans <code class="inline">PaymentService</code>.</td><td></td></tr>
+              <tr><td>Une sous-classe <code class="inline">VoitureElectrique</code> hérite de <code class="inline">Voiture</code> mais lève une exception sur <code class="inline">remplirReservoir()</code>.</td><td></td></tr>
+              <tr><td>Une interface <code class="inline">Machine</code> force toutes les classes à implémenter <code class="inline">print()</code>, <code class="inline">scan()</code>, <code class="inline">fax()</code>.</td><td></td></tr>
+              <tr><td>Une classe métier instancie directement <code class="inline">new MySqlUserRepository()</code>.</td><td></td></tr>
+            </tbody></table>
+            <textarea data-q="q12" placeholder="Réponse Q12..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>SRP : découper en Validator, Repository, EmailService, PdfGenerator.</li>
+                <li>OCP : introduire interface PaymentStrategy/Paiement, ajouter des implémentations sans modifier le service.</li>
+                <li>LSP : ne pas faire hériter si le comportement parent n’est pas respecté ; extraire Energie/Rechargeable/Vehicle abstrait adapté.</li>
+                <li>ISP : découper en Printable, Scannable, Faxable.</li>
+                <li>DIP : dépendre d’une interface UserRepository injectée, pas d’une implémentation concrète.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q13 — Autres principes de conception</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Définis brièvement quatre principes parmi : KISS, YAGNI, DRY, séparation des préoccupations, loi de Déméter, règle du Scout, principe de robustesse, IoC.</p>
+            <textarea data-q="q13" placeholder="Réponse Q13..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>KISS : garder simple, moins de code = moins de bugs.</li>
+                <li>YAGNI : ne pas coder ce qui n’est pas nécessaire aujourd’hui.</li>
+                <li>DRY : éviter duplication, centraliser la connaissance.</li>
+                <li>Séparation des préoccupations : isoler les responsabilités/aspects.</li>
+                <li>Déméter : un objet ne parle qu’à ses proches/dépendances directes.</li>
+                <li>Scout : laisser le code plus propre qu’avant.</li>
+                <li>Robustesse : strict sur ce qu’on produit, tolérant sur ce qu’on reçoit.</li>
+                <li>IoC : le contrôle/création d’objets est confié à un framework/tiers ; “Ne nous appelez pas, nous vous appellerons”.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-d">
+      <div class="section-head">
+        <h2>Partie D — Choix d’architecture et patterns</h2>
+        <p class="section-meta">22 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q14 — Critères et buts d’un modèle architectural</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Donne cinq critères pour évaluer une architecture et les cinq buts principaux d’un modèle architectural.</p>
+            <textarea data-q="q14" placeholder="Réponse Q14..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Critères : agilité, facilité de déploiement, testabilité, performance, scalabilité, élasticité, facilité de développement.</li>
+                <li>Buts : définir les caractéristiques de base, maintenir qualité/efficacité, offrir de l’agilité, résoudre des problèmes complexes, améliorer la productivité.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q15 — Choisir un style architectural</div><div class="pts">9 pts</div></div>
+          <div class="q-body">
+            <p>Pour chaque contexte, propose l’architecture la plus plausible et justifie en une phrase.</p>
+            <table>
+              <tbody><tr><th>Contexte</th><th>Architecture + justification</th></tr>
+              <tr><td>Petite application interne simple, équipe réduite, budget limité, peu d’évolution prévue.</td><td></td></tr>
+              <tr><td>Application d’entreprise classique avec UI, services, métier, persistance et DB.</td><td></td></tr>
+              <tr><td>Le métier doit rester indépendant de la base de données, de l’UI et des APIs externes.</td><td></td></tr>
+              <tr><td>Application e-commerce qui réagit à beaucoup d’événements asynchrones.</td><td></td></tr>
+              <tr><td>Logiciel avec noyau minimal et extensions/plugins tierces.</td><td></td></tr>
+              <tr><td>Système d’entreprise composé de services réutilisables autour d’un ESB.</td><td></td></tr>
+              <tr><td>Grande plateforme web avec composants déployables indépendamment par équipes autonomes.</td><td></td></tr>
+            </tbody></table>
+            <textarea data-q="q15" placeholder="Réponse Q15..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Monolithe : simple à développer/déployer, cohérent pour petite portée, mais couplage fort si ça grossit.</li>
+                <li>N-tier : séparation présentation/services/métier/persistance/DB.</li>
+                <li>Hexagonale : ports/adaptateurs, métier non contaminé par technique.</li>
+                <li>EDA : événements asynchrones, producteurs/consommateurs, découplage temporel.</li>
+                <li>Microkernel : noyau + plugins.</li>
+                <li>SOA : services réutilisables, souvent ESB, XML/JSON, boîte noire.</li>
+                <li>Microservices : services indépendants, déploiement/test séparés, polyglotte possible.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q16 — Microservices : opportunités et pièges</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Explique trois avantages et trois risques d’une architecture microservices. Ajoute deux conseils d’implémentation du cours.</p>
+            <textarea data-q="q16" placeholder="Réponse Q16..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Avantages : découplage, déploiement indépendant, test séparé, scalabilité ciblée, technologies différentes, équipes autonomes, delivery rapide.</li>
+                <li>Risques : granularité difficile, latence réseau, sérialisation/désérialisation, tracing complexe, cohérence distribuée, performances, toutes les apps ne se découpent pas bien.</li>
+                <li>Conseils : API technology-agnostic, service simple pour consommateurs, cacher détails d’implémentation, privilégier REST/stateless pour compatibilité.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q17 — Scalabilité vs élasticité + patterns</div><div class="pts">3 pts</div></div>
+          <div class="q-body">
+            <p>Différencie scalabilité et élasticité. Puis définis ce qu’est un pattern en architecture logicielle.</p>
+            <textarea data-q="q17" placeholder="Réponse Q17..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Scalabilité : capacité à gérer une croissance prévisible/progressive, souvent planifiée.</li>
+                <li>Élasticité : adaptation automatique/dynamique à une charge soudaine/temporaire, scale up/down en temps réel.</li>
+                <li>Pattern : couple problème-solution nommé, éprouvé, applicable dans plusieurs contextes, généralement technology-agnostic.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-e">
+      <div class="section-head">
+        <h2>Partie E — Journalisation, Log4J et exceptions</h2>
+        <p class="section-meta">8 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q18 — Exceptions Java</div><div class="pts">3 pts</div></div>
+          <div class="q-body">
+            <p>Compare checked exceptions, unchecked exceptions et errors. Donne un exemple pour chaque catégorie.</p>
+            <textarea data-q="q18" placeholder="Réponse Q18..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Checked : héritent de Exception hors RuntimeException, obligent try/catch ou throws, vérifiées à la compilation. Ex : IOException, SQLException.</li>
+                <li>Unchecked : RuntimeException, non obligatoires à gérer, souvent erreurs de programmation. Ex : NullPointerException, ArrayIndexOutOfBoundsException.</li>
+                <li>Errors : problèmes graves JVM, souvent irrécupérables, ne devraient pas être gérés en applicatif. Ex : OutOfMemoryError, StackOverflowError.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q19 — Analyse Log4J</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>On a la configuration suivante :</p>
+            <pre>&lt;Appenders&gt;
+  &lt;Console name="CONSOLE"&gt;
+    &lt;LevelRangeFilter minLevel="WARN" maxLevel="INFO" /&gt;
+  &lt;/Console&gt;
+  &lt;File name="MAIN" fileName="logs/main.log"&gt;
+    &lt;ThresholdFilter level="INFO" /&gt;
+  &lt;/File&gt;
+  &lt;File name="DEBUG_LOG" fileName="logs/debug.log" /&gt;
+&lt;/Appenders&gt;
+&lt;Loggers&gt;
+  &lt;Root level="DEBUG"&gt;
+    &lt;AppenderRef ref="CONSOLE" level="DEBUG"/&gt;
+    &lt;AppenderRef ref="MAIN" level="WARN"/&gt;
+    &lt;AppenderRef ref="DEBUG_LOG" level="DEBUG"/&gt;
+  &lt;/Root&gt;
+&lt;/Loggers&gt;</pre>
+            <p>Indique où passent les messages <code class="inline">DEBUG</code>, <code class="inline">INFO</code>, <code class="inline">WARN</code>, <code class="inline">ERROR</code>. Explique aussi le rôle du root logger et de <code class="inline">additivity=true</code>.</p>
+            <textarea data-q="q19" placeholder="Réponse Q19..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>DEBUG : DEBUG_LOG uniquement. Root accepte DEBUG ; CONSOLE filtre INFO-WARN ; MAIN ref WARN + Threshold INFO donc pas DEBUG.</li>
+                <li>INFO : CONSOLE + DEBUG_LOG. MAIN ne passe pas car AppenderRef MAIN exige WARN.</li>
+                <li>WARN : CONSOLE + MAIN + DEBUG_LOG.</li>
+                <li>ERROR : MAIN + DEBUG_LOG. Pas CONSOLE car LevelRangeFilter accepte seulement INFO à WARN inclus.</li>
+                <li>Root logger : règle globale si aucun logger spécifique ne matche le package/classe.</li>
+                <li>Additivity=true : propage les logs au parent/root ; peut produire des doublons si le même appender est attaché au logger spécifique et au root.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-f">
+      <div class="section-head">
+        <h2>Partie F — Mini-cas de conception</h2>
+        <p class="section-meta">8 points</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q20 — Choix d’architecture argumenté</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Une école veut une application de gestion des demandes internes. Besoins :</p>
+            <ul>
+              <li>UI web ;</li>
+              <li>règles métier importantes ;</li>
+              <li>persistance PostgreSQL ;</li>
+              <li>future API REST ;</li>
+              <li>équipe petite ;</li>
+              <li>maintenance prioritaire ;</li>
+              <li>pas besoin de déployer chaque fonctionnalité séparément.</li>
+            </ul>
+            <p>Choisis une architecture et justifie. Explique aussi pourquoi tu ne choisirais pas directement les microservices.</p>
+            <textarea data-q="q20" placeholder="Réponse Q20..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Choix plausible : monolithe modulaire en couches / n-tier, éventuellement tendance hexagonale pour protéger le métier.</li>
+                <li>Justification : petite équipe, maintenance, séparation claire UI/services/métier/persistance, future API facilitée par couche services.</li>
+                <li>Pas microservices : complexité infra, déploiement distribué, tracing, latence, granularité, coût organisationnel disproportionné pour le besoin.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q21 — Diagramme de classes textuel</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Modélise textuellement le domaine suivant :</p>
+            <ul>
+              <li>Un <code class="inline">Enseignant</code> crée plusieurs <code class="inline">Evaluation</code>.</li>
+              <li>Une <code class="inline">Evaluation</code> appartient à un seul <code class="inline">Module</code>.</li>
+              <li>Une <code class="inline">Evaluation</code> contient plusieurs <code class="inline">Resultat</code>.</li>
+              <li>Un <code class="inline">Resultat</code> concerne un seul <code class="inline">Etudiant</code>.</li>
+              <li>Un <code class="inline">Resultat</code> n’existe pas sans <code class="inline">Evaluation</code>.</li>
+              <li>Types d’évaluation : <code class="inline">Examen</code>, <code class="inline">Projet</code>, <code class="inline">QCM</code>.</li>
+            </ul>
+            <textarea data-q="q21" placeholder="Réponse Q21..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <pre>Enseignant "1" ---- "0..*" Evaluation : crée
+Module "1" ---- "0..*" Evaluation : contient
+Evaluation "1" ◆── "1..*" Resultat : contient
+Resultat "0..*" ---- "1" Etudiant : concerne
+
+Evaluation &lt;|-- Examen
+Evaluation &lt;|-- Projet
+Evaluation &lt;|-- QCM</pre>
+              <p>Composition entre Evaluation et Resultat car un résultat perd son sens sans l’évaluation.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="bonus">
+      <div class="section-head">
+        <h2>Bonus — Lectures complémentaires du zip</h2>
+        <p class="section-meta">Hors barème, utile pour viser large si l’examen mélange théorie + réflexion.</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">B1 — CUPID</div><div class="pts">bonus</div></div>
+          <div class="q-body">
+            <p>Donne les cinq propriétés CUPID et explique en quoi elles complètent ou nuancent SOLID.</p>
+            <textarea data-q="b1" placeholder="Réponse bonus B1..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Composable : joue bien avec les autres.</li>
+                <li>Unix philosophy : fait une chose bien.</li>
+                <li>Predictable : comportement attendu, pas de surprise.</li>
+                <li>Idiomatic : naturel dans le langage/écosystème.</li>
+                <li>Domain-based : structure et langage alignés sur le domaine métier.</li>
+                <li>CUPID parle davantage de propriétés vers lesquelles tendre, orientées expérience humaine du code, plutôt que de règles binaires à respecter.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">B2 — Génie logiciel et IA</div><div class="pts">bonus</div></div>
+          <div class="q-body">
+            <p>Explique pourquoi les concepts d’architecture restent importants même avec l’IA générative.</p>
+            <textarea data-q="b2" placeholder="Réponse bonus B2..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Les logiciels doivent durer, évoluer, être maintenables et robustes.</li>
+                <li>L’IA peut produire des erreurs, incohérences, livrables incomplets ou mauvais choix.</li>
+                <li>Sans vocabulaire/connaissance, on ne peut pas guider, évaluer, corriger ni sécuriser les propositions de l’IA.</li>
+                <li>L’architecture sert à prendre des décisions structurantes, pas seulement à générer du code.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">B3 — Question piège de synthèse</div><div class="pts">bonus</div></div>
+          <div class="q-body">
+            <p>“Les microservices réduisent toujours le couplage et améliorent toujours la maintenabilité.” Discute cette affirmation.</p>
+            <textarea data-q="b3" placeholder="Réponse bonus B3..."></textarea>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <p>Faux si formulé comme absolu. Les microservices peuvent réduire le couplage interne et permettre des déploiements indépendants, mais ils ajoutent de la complexité distribuée : réseau, latence, sérialisation, observabilité, cohérence, transactions, découpage de domaine, DevOps. Un mauvais découpage crée un monolithe distribué plus dur à maintenir qu’un monolithe modulaire.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DURATION = 90 * 60;
+    let remaining = Number(localStorage.getItem('arch_timer_remaining') || DURATION);
+    let interval = null;
+
+    function renderTimer() {
+      const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+      const s = Math.floor(remaining % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+      localStorage.setItem('arch_timer_remaining', String(remaining));
+    }
+
+    function startTimer() {
+      if (interval) return;
+      interval = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        renderTimer();
+        if (remaining === 0) pauseTimer();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(interval);
+      interval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      remaining = DURATION;
+      renderTimer();
+    }
+
+    function toggleCorrections(show) {
+      document.querySelectorAll('details').forEach(d => d.open = show);
+    }
+
+    function calcGrade() {
+      const points = Math.min(100, Math.max(0, Number(document.getElementById('points').value || 0)));
+      const grade = 1 + 5 * (points / 100);
+      document.getElementById('grade').textContent = grade.toFixed(1);
+      localStorage.setItem('arch_points', String(points));
+    }
+
+    function saveAnswers() {
+      document.querySelectorAll('textarea[data-q]').forEach(t => {
+        localStorage.setItem('arch_answer_' + t.dataset.q, t.value);
+      });
+    }
+
+    function loadAnswers() {
+      document.querySelectorAll('textarea[data-q]').forEach(t => {
+        t.value = localStorage.getItem('arch_answer_' + t.dataset.q) || '';
+        t.addEventListener('input', saveAnswers);
+      });
+      const savedPoints = localStorage.getItem('arch_points');
+      if (savedPoints !== null) document.getElementById('points').value = savedPoints;
+      calcGrade();
+      renderTimer();
+    }
+
+    function clearAnswers() {
+      if (!confirm('Effacer toutes les réponses sauvegardées ?')) return;
+      document.querySelectorAll('textarea[data-q]').forEach(t => {
+        t.value = '';
+        localStorage.removeItem('arch_answer_' + t.dataset.q);
+      });
+    }
+
+    loadAnswers();
+  </script>
+
+</body></html>
