@@ -240,6 +240,29 @@
 
     .print-only { display: none; }
 
+
+    .ai-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .ai-result {
+      display: none;
+      margin-top: 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+    }
+
+    .ai-result.ok { display: block; border-color: #bbf7d0; background: #f0fdf4; }
+    .ai-result.warn { display: block; border-color: #fed7aa; background: #fff7ed; }
+    .ai-result.error { display: block; border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; }
       .grid { grid-template-columns: 1fr; }
@@ -263,12 +286,13 @@
     <div class="wrap hero">
       <div>
         <h1>Test à blanc — Architecture logicielle</h1>
-        <p class="lead">Version complète basée sur le zip du cours : introduction, qualité logicielle, UML, diagrammes de classes, couches, couplage/cohésion, SOLID, choix d’architecture, patterns, journalisation, exceptions et lectures complémentaires.</p>
+        <p class="lead">Version complète basée sur le zip du cours + la nouvelle matière du chapitre 5 : rôle de l’architecte, responsabilités, niveaux d’architecture, heuristiques, choix technologiques, POC, radars et critères SMART.</p>
         <div class="tagline">
-          <span class="tag">Durée conseillée : 90 min</span>
-          <span class="tag">Total : 100 pts</span>
+          <span class="tag">Durée conseillée : 90–120 min</span>
+          <span class="tag">Total : 130 pts</span>
           <span class="tag">Mode examen + corrigé repliable</span>
           <span class="tag">Réponses sauvegardées localement</span>
+          <span class="tag">Correcteur IA optionnel</span>
         </div>
       </div>
       <div class="panel">
@@ -292,10 +316,15 @@
       <a href="#partie-d">D. Architectures</a>
       <a href="#partie-e">E. Logs</a>
       <a href="#partie-f">F. Mini-cas</a>
+      <a href="#partie-g">G. Architecte</a>
+      <a href="#partie-h">H. Choix tech</a>
       <a href="#bonus">Bonus</a>
       <button class="soft" onclick="toggleCorrections(true)">Afficher corrigés</button>
       <button onclick="toggleCorrections(false)">Masquer corrigés</button>
       <button onclick="window.print()">Imprimer</button>
+      <button class="soft" onclick="configureAI()">Configurer IA</button>
+      <button class="primary" onclick="correctAllAnswers()">Corriger mes réponses</button>
+      <button onclick="exportAnswers()">Exporter réponses</button>
     </div>
   </nav>
 
@@ -362,20 +391,40 @@
             <li>IA : outil d’assistance, mais nécessité de comprendre les concepts pour guider et valider.</li>
           </ul>
         </div>
+        <div class="card">
+          <h3>Ch. 5.1 — Rôle de l’architecte</h3>
+          <ul class="compact">
+            <li>Architecte logiciel : pense au niveau système, guide la réalisation, arbitre coûts/risques/contraintes.</li>
+            <li>Rôles : satisfaire exigences client + contraintes système, communiquer, défendre l’intégrité conceptuelle, critiquer et raffiner.</li>
+            <li>Niveaux : entreprise, solution, application.</li>
+            <li>Compétences : abstraction, modélisation, leadership, communication, connaissance métier, technique, expérience.</li>
+            <li>Différence architecte / ingénieur : décisions structurantes vs détails d’implémentation.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ch. 5.2 — Choix technologiques</h3>
+          <ul class="compact">
+            <li>Veille : RSS, presse spécialisée, blogs, conférences, radars technologiques, projets comparables.</li>
+            <li>Validation : POC, comparaison, prototype minimal, mesure objective.</li>
+            <li>Critères : performance, sécurité, maintenabilité, interopérabilité, finances.</li>
+            <li>Mesures SMART : critère observable, mesurable, borné, réaliste et relié au besoin.</li>
+            <li>IA : utile comme assistant, mais ses réponses doivent être vérifiées.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
     <section id="consignes">
       <div class="section-head">
         <h2>Consignes</h2>
-        <p class="section-meta">Barème : 100 points. Note indicative : 1 + 5 × points / 100.</p>
+        <p class="section-meta">Barème : 130 points. Note indicative : 1 + 5 × points / 130.</p>
       </div>
       <div class="content">
         <div class="callout warn">
           Fais d’abord le test en masquant les corrigés. Les blocs “Corrigé attendu” sont là pour l’auto-correction après coup.
         </div>
         <div class="scorebar">
-          <label><strong>Points obtenus :</strong> <input type="number" id="points" min="0" max="100" value="0" oninput="calcGrade()"></label>
+          <label><strong>Points obtenus :</strong> <input type="number" id="points" min="0" max="130" value="0" oninput="calcGrade()"></label>
           <span><strong>Note indicative :</strong> <span id="grade">1.0</span> / 6</span>
           <button class="danger" onclick="clearAnswers()">Effacer mes réponses</button>
         </div>
@@ -392,7 +441,7 @@
           <div class="q-head"><div class="q-title">Q1 — Architecture logicielle vs conception logicielle</div><div class="pts">6 pts</div></div>
           <div class="q-body">
             <p>Explique la différence entre <strong>architecture logicielle</strong> et <strong>conception logicielle</strong>. Ajoute ensuite quatre objectifs principaux de l’architecture logicielle.</p>
-            <textarea data-q="q1" placeholder="Réponse Q1..."></textarea>
+            <textarea data-q="q1" placeholder="Réponse Q1..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q1"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -414,7 +463,7 @@
               <li>Définis la dette technique.</li>
               <li>Explique l’entropie logicielle et pourquoi elle augmente avec les changements.</li>
             </ol>
-            <textarea data-q="q2" placeholder="Réponse Q2..."></textarea>
+            <textarea data-q="q2" placeholder="Réponse Q2..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q2"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -437,7 +486,7 @@
               <li>3 qualités d’un bon test ;</li>
               <li>3 code smells et leur conséquence.</li>
             </ul>
-            <textarea data-q="q3" placeholder="Réponse Q3..."></textarea>
+            <textarea data-q="q3" placeholder="Réponse Q3..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q3"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -466,7 +515,7 @@
               <li>Pourquoi UML est un langage et non une méthode ?</li>
               <li>Les trois modes d’utilisation d’UML.</li>
             </ol>
-            <textarea data-q="q4" placeholder="Réponse Q4..."></textarea>
+            <textarea data-q="q4" placeholder="Réponse Q4..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q4"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -491,7 +540,7 @@
               <tr><td>Montrer un processus métier avec décisions et parallélisme</td><td></td></tr>
               <tr><td>Montrer l’organisation des packages/namespaces</td><td></td></tr>
             </tbody></table>
-            <textarea data-q="q5" placeholder="Réponse Q5..."></textarea>
+            <textarea data-q="q5" placeholder="Réponse Q5..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q5"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -510,7 +559,7 @@
           <div class="q-head"><div class="q-title">Q6 — Diagramme de cas d’utilisation</div><div class="pts">4 pts</div></div>
           <div class="q-body">
             <p>Explique la différence entre <code class="inline">include</code>, <code class="inline">extend</code> et généralisation dans un diagramme de cas d’utilisation. Donne un exemple pour chacun.</p>
-            <textarea data-q="q6" placeholder="Réponse Q6..."></textarea>
+            <textarea data-q="q6" placeholder="Réponse Q6..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q6"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -533,7 +582,7 @@
               <li>une opération protégée <code class="inline">verifierDroits()</code> retournant un booléen.</li>
             </ul>
             <p>Explique aussi <code class="inline">1</code>, <code class="inline">0..1</code>, <code class="inline">0..*</code>, <code class="inline">1..*</code>.</p>
-            <textarea data-q="q7" placeholder="Réponse Q7..."></textarea>
+            <textarea data-q="q7" placeholder="Réponse Q7..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q7"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <pre>Utilisateur
@@ -565,7 +614,7 @@
               <tr><td>Entreprise — Personne</td><td></td></tr>
             </tbody></table>
             <p>Explique l’impact d’une composition en base de données.</p>
-            <textarea data-q="q8" placeholder="Réponse Q8..."></textarea>
+            <textarea data-q="q8" placeholder="Réponse Q8..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q8"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -588,7 +637,7 @@
               <li>une classe abstraite ;</li>
               <li>une classe-association.</li>
             </ul>
-            <textarea data-q="q9" placeholder="Réponse Q9..."></textarea>
+            <textarea data-q="q9" placeholder="Réponse Q9..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q9"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -619,7 +668,7 @@
               <li>Persistance</li>
               <li>Physique / base de données</li>
             </ul>
-            <textarea data-q="q10" placeholder="Réponse Q10..."></textarea>
+            <textarea data-q="q10" placeholder="Réponse Q10..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q10"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -644,7 +693,7 @@
               <li>pourquoi on cherche généralement forte cohésion + faible couplage ;</li>
               <li>trois moyens de réduire le couplage.</li>
             </ol>
-            <textarea data-q="q11" placeholder="Réponse Q11..."></textarea>
+            <textarea data-q="q11" placeholder="Réponse Q11..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q11"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -669,7 +718,7 @@
               <tr><td>Une interface <code class="inline">Machine</code> force toutes les classes à implémenter <code class="inline">print()</code>, <code class="inline">scan()</code>, <code class="inline">fax()</code>.</td><td></td></tr>
               <tr><td>Une classe métier instancie directement <code class="inline">new MySqlUserRepository()</code>.</td><td></td></tr>
             </tbody></table>
-            <textarea data-q="q12" placeholder="Réponse Q12..."></textarea>
+            <textarea data-q="q12" placeholder="Réponse Q12..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q12"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -687,7 +736,7 @@
           <div class="q-head"><div class="q-title">Q13 — Autres principes de conception</div><div class="pts">4 pts</div></div>
           <div class="q-body">
             <p>Définis brièvement quatre principes parmi : KISS, YAGNI, DRY, séparation des préoccupations, loi de Déméter, règle du Scout, principe de robustesse, IoC.</p>
-            <textarea data-q="q13" placeholder="Réponse Q13..."></textarea>
+            <textarea data-q="q13" placeholder="Réponse Q13..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q13"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -716,7 +765,7 @@
           <div class="q-head"><div class="q-title">Q14 — Critères et buts d’un modèle architectural</div><div class="pts">5 pts</div></div>
           <div class="q-body">
             <p>Donne cinq critères pour évaluer une architecture et les cinq buts principaux d’un modèle architectural.</p>
-            <textarea data-q="q14" placeholder="Réponse Q14..."></textarea>
+            <textarea data-q="q14" placeholder="Réponse Q14..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q14"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -741,7 +790,7 @@
               <tr><td>Système d’entreprise composé de services réutilisables autour d’un ESB.</td><td></td></tr>
               <tr><td>Grande plateforme web avec composants déployables indépendamment par équipes autonomes.</td><td></td></tr>
             </tbody></table>
-            <textarea data-q="q15" placeholder="Réponse Q15..."></textarea>
+            <textarea data-q="q15" placeholder="Réponse Q15..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q15"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -761,7 +810,7 @@
           <div class="q-head"><div class="q-title">Q16 — Microservices : opportunités et pièges</div><div class="pts">5 pts</div></div>
           <div class="q-body">
             <p>Explique trois avantages et trois risques d’une architecture microservices. Ajoute deux conseils d’implémentation du cours.</p>
-            <textarea data-q="q16" placeholder="Réponse Q16..."></textarea>
+            <textarea data-q="q16" placeholder="Réponse Q16..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q16"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -777,7 +826,7 @@
           <div class="q-head"><div class="q-title">Q17 — Scalabilité vs élasticité + patterns</div><div class="pts">3 pts</div></div>
           <div class="q-body">
             <p>Différencie scalabilité et élasticité. Puis définis ce qu’est un pattern en architecture logicielle.</p>
-            <textarea data-q="q17" placeholder="Réponse Q17..."></textarea>
+            <textarea data-q="q17" placeholder="Réponse Q17..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q17"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -801,7 +850,7 @@
           <div class="q-head"><div class="q-title">Q18 — Exceptions Java</div><div class="pts">3 pts</div></div>
           <div class="q-body">
             <p>Compare checked exceptions, unchecked exceptions et errors. Donne un exemple pour chaque catégorie.</p>
-            <textarea data-q="q18" placeholder="Réponse Q18..."></textarea>
+            <textarea data-q="q18" placeholder="Réponse Q18..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q18"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -834,7 +883,7 @@
   &lt;/Root&gt;
 &lt;/Loggers&gt;</pre>
             <p>Indique où passent les messages <code class="inline">DEBUG</code>, <code class="inline">INFO</code>, <code class="inline">WARN</code>, <code class="inline">ERROR</code>. Explique aussi le rôle du root logger et de <code class="inline">additivity=true</code>.</p>
-            <textarea data-q="q19" placeholder="Réponse Q19..."></textarea>
+            <textarea data-q="q19" placeholder="Réponse Q19..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q19"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -871,7 +920,7 @@
               <li>pas besoin de déployer chaque fonctionnalité séparément.</li>
             </ul>
             <p>Choisis une architecture et justifie. Explique aussi pourquoi tu ne choisirais pas directement les microservices.</p>
-            <textarea data-q="q20" placeholder="Réponse Q20..."></textarea>
+            <textarea data-q="q20" placeholder="Réponse Q20..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q20"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -895,7 +944,7 @@
               <li>Un <code class="inline">Resultat</code> n’existe pas sans <code class="inline">Evaluation</code>.</li>
               <li>Types d’évaluation : <code class="inline">Examen</code>, <code class="inline">Projet</code>, <code class="inline">QCM</code>.</li>
             </ul>
-            <textarea data-q="q21" placeholder="Réponse Q21..."></textarea>
+            <textarea data-q="q21" placeholder="Réponse Q21..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q21"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <pre>Enseignant "1" ---- "0..*" Evaluation : crée
@@ -913,6 +962,158 @@ Evaluation &lt;|-- QCM</pre>
       </div>
     </section>
 
+
+    <section id="partie-g">
+      <div class="section-head">
+        <h2>Partie G — Rôle de l’architecte logiciel</h2>
+        <p class="section-meta">15 points — Nouvelle matière ajoutée</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q22 — Définir le rôle de l’architecte logiciel</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Définis ce qu’est un architecte logiciel et explique ses six responsabilités centrales dans le cours.</p>
+            <textarea data-q="q22" placeholder="Réponse Q22..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q22"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Personne techniquement compétente qui raisonne à un niveau global/système.</li>
+                <li>Guide la réalisation de manière planifiée et économiquement efficiente.</li>
+                <li>Résout des problèmes système par abstraction, connaissances et méthodes reconnues.</li>
+                <li>Responsabilités : satisfaire les exigences client, satisfaire les contraintes système, communiquer/promouvoir l’architecture, défendre son intégrité conceptuelle, la critiquer, la raffiner.</li>
+                <li>But final : obtenir un système extensible, maintenable et cohérent.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q23 — Architecte vs ingénieur</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Explique la différence entre architecting et engineering selon le support “What do architects do all day?”.</p>
+            <textarea data-q="q23" placeholder="Réponse Q23..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q23"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Architecte : travaille pour le client et avec le constructeur/l’équipe ; aide à fixer priorités, coûts, risques, technologies, exigences non fonctionnelles et compromis.</li>
+                <li>Architecte : structure, simplifie, arbitre, équilibre, réduit complexité/incertitude.</li>
+                <li>Ingénieur : travaille avec l’architecte et pour le constructeur ; applique les bonnes pratiques pour respecter l’architecture, standards, spécifications et contrats.</li>
+                <li>Ingénieur : gère davantage les détails d’implémentation, d’exécution et de conformité.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q24 — Niveaux d’architecture</div><div class="pts">5 pts</div></div>
+          <div class="q-body">
+            <p>Compare les trois niveaux : architecture d’entreprise, architecture de solution et architecture d’application. Pour chaque niveau, indique son focus, son degré d’abstraction et un exemple de décision.</p>
+            <textarea data-q="q24" placeholder="Réponse Q24..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q24"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <table>
+                <tbody><tr><th>Niveau</th><th>Focus</th><th>Exemple</th></tr>
+                <tr><td>Entreprise</td><td>Vue globale du SI, stratégie, gouvernance, cohérence technologique, cycle de vie des applications.</td><td>“Les données de l’entreprise sont stockées dans des bases relationnelles.”</td></tr>
+                <tr><td>Solution</td><td>Set cohérent d’applications répondant à un besoin métier ; cohérence et communication entre applications.</td><td>“Les applications de la solution s’intègrent via APIs REST JSON.”</td></tr>
+                <tr><td>Application</td><td>Une seule application, conception détaillée, outils des développeurs, dette technique, respect des règles supérieures.</td><td>“Application Java Spring avec persistance et sécurité.”</td></tr>
+              </tbody></table>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q25 — Compétences et posture d’un architecte</div><div class="pts">2 pts</div></div>
+          <div class="q-body">
+            <p>Liste au moins huit compétences importantes d’un architecte logiciel et explique pourquoi une connaissance purement technique ne suffit pas.</p>
+            <textarea data-q="q25" placeholder="Réponse Q25..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q25"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <p>Compétences attendues : leadership, crédibilité, priorisation, prise de décision, connaissance de ses limites, résolution de problèmes/conflits, communication, pensée détaillée, créativité, coaching/inspiration, organisation, abstraction/modélisation, UML, patterns/anti-patterns, critères de qualité, connaissances hardware/infrastructure/virtualisation/cloud/tests/CI-CD/monitoring, veille technologique, programmation, POC/prototypes, expérience. La technique seule ne suffit pas parce que l’architecte arbitre aussi des coûts, risques, parties prenantes, contraintes métier, gouvernance et communication.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="partie-h">
+      <div class="section-head">
+        <h2>Partie H — Choix technologiques et critères SMART</h2>
+        <p class="section-meta">15 points — Nouvelle matière ajoutée</p>
+      </div>
+      <div class="content">
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q26 — Démarche de choix technologique</div><div class="pts">4 pts</div></div>
+          <div class="q-body">
+            <p>Décris une démarche solide pour choisir une technologie dans un projet. Tu dois parler de veille, comparaison, POC et validation.</p>
+            <textarea data-q="q26" placeholder="Réponse Q26..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q26"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ol>
+                <li>Clarifier le besoin, les contraintes, les critères et les risques.</li>
+                <li>Faire de la veille : docs officielles, blogs, conférences, radars, retours d’expérience, projets/entreprises comparables.</li>
+                <li>Comparer plusieurs options avec une grille de critères mesurables.</li>
+                <li>Réaliser un POC minimal centré sur une problématique clé.</li>
+                <li>Mesurer les résultats et décider selon les critères, pas selon l’effet de mode.</li>
+                <li>Documenter la décision, les compromis, les risques et les raisons du rejet des alternatives.</li>
+              </ol>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q27 — Critères de sélection technologique</div><div class="pts">6 pts</div></div>
+          <div class="q-body">
+            <p>Construis une mini-grille de sélection pour choisir entre deux technologies backend. Il faut au moins un critère pour chaque catégorie : performance, sécurité, maintenabilité, interopérabilité, finances. Chaque critère doit être mesurable.</p>
+            <textarea data-q="q27" placeholder="Réponse Q27..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q27"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <table>
+                <tbody><tr><th>Catégorie</th><th>Critère mesurable</th><th>Mesure possible</th></tr>
+                <tr><td>Performance</td><td>Temps de réponse moyen</td><td>p95 &lt; 300 ms sur 100 utilisateurs simultanés, mesuré par test de charge.</td></tr>
+                <tr><td>Sécurité</td><td>Authentification / vulnérabilités</td><td>OAuth2/OIDC supporté, scan CVE sans critique, audit OWASP.</td></tr>
+                <tr><td>Maintenabilité</td><td>Modularité + documentation</td><td>Couplage faible, architecture documentée, onboarding en moins de X jours.</td></tr>
+                <tr><td>Interopérabilité</td><td>APIs et standards</td><td>REST/JSON/OpenAPI, drivers JDBC, compatibilité plateformes nécessaires.</td></tr>
+                <tr><td>Finances</td><td>TCO</td><td>Coût licences + hébergement + maintenance + formation sur 3 ans.</td></tr>
+              </tbody></table>
+              <p>Un bon critère est SMART : spécifique, mesurable, atteignable, pertinent et borné dans le temps/contexte.</p>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q28 — POC, prototype, pilote, MVP</div><div class="pts">3 pts</div></div>
+          <div class="q-body">
+            <p>Explique le rôle d’un POC et différencie-le rapidement d’un prototype, d’un pilote et d’un MVP.</p>
+            <textarea data-q="q28" placeholder="Réponse Q28..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q28"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>POC : prouver la faisabilité technique, lever un doute, réduire les risques financiers, investissement minimal, centré sur une problématique précise.</li>
+                <li>Prototype : explorer l’ergonomie, la forme ou un comportement, souvent plus démonstratif.</li>
+                <li>Pilote : tester une solution presque réelle sur un périmètre limité.</li>
+                <li>MVP : première version utilisable livrant la valeur essentielle.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article class="question">
+          <div class="q-head"><div class="q-title">Q29 — Heuristiques et qualité d’une architecture</div><div class="pts">2 pts</div></div>
+          <div class="q-body">
+            <p>Réponds en deux parties : 1) quelle est la métrique essentielle de satisfaction selon les heuristiques ? 2) cite les huit critères principaux d’une bonne architecture.</p>
+            <textarea data-q="q29" placeholder="Réponse Q29..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="q29"></div>
+            <details>
+              <summary>Corrigé attendu</summary>
+              <ul>
+                <li>Métrique essentielle : le succès est défini par le client, pas par l’architecte. Il faut écouter ce que le client perçoit comme ses exigences.</li>
+                <li>Critères : fonctionnel, performance, fiabilité, disponibilité, sécurité, maintenabilité, intégrité conceptuelle, gestion de l’évolution/gouvernance/documentation.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="bonus">
       <div class="section-head">
         <h2>Bonus — Lectures complémentaires du zip</h2>
@@ -923,7 +1124,7 @@ Evaluation &lt;|-- QCM</pre>
           <div class="q-head"><div class="q-title">B1 — CUPID</div><div class="pts">bonus</div></div>
           <div class="q-body">
             <p>Donne les cinq propriétés CUPID et explique en quoi elles complètent ou nuancent SOLID.</p>
-            <textarea data-q="b1" placeholder="Réponse bonus B1..."></textarea>
+            <textarea data-q="b1" placeholder="Réponse bonus B1..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="b1"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -942,7 +1143,7 @@ Evaluation &lt;|-- QCM</pre>
           <div class="q-head"><div class="q-title">B2 — Génie logiciel et IA</div><div class="pts">bonus</div></div>
           <div class="q-body">
             <p>Explique pourquoi les concepts d’architecture restent importants même avec l’IA générative.</p>
-            <textarea data-q="b2" placeholder="Réponse bonus B2..."></textarea>
+            <textarea data-q="b2" placeholder="Réponse bonus B2..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="b2"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <ul>
@@ -959,7 +1160,7 @@ Evaluation &lt;|-- QCM</pre>
           <div class="q-head"><div class="q-title">B3 — Question piège de synthèse</div><div class="pts">bonus</div></div>
           <div class="q-body">
             <p>“Les microservices réduisent toujours le couplage et améliorent toujours la maintenabilité.” Discute cette affirmation.</p>
-            <textarea data-q="b3" placeholder="Réponse bonus B3..."></textarea>
+            <textarea data-q="b3" placeholder="Réponse bonus B3..." data-ai-ready="1"></textarea><div class="ai-actions"><button type="button" class="soft">Corriger cette réponse</button></div><div class="ai-result" data-ai-result-for="b3"></div>
             <details>
               <summary>Corrigé attendu</summary>
               <p>Faux si formulé comme absolu. Les microservices peuvent réduire le couplage interne et permettre des déploiements indépendants, mais ils ajoutent de la complexité distribuée : réseau, latence, sérialisation, observabilité, cohérence, transactions, découpage de domaine, DevOps. Un mauvais découpage crée un monolithe distribué plus dur à maintenir qu’un monolithe modulaire.</p>
@@ -1007,8 +1208,8 @@ Evaluation &lt;|-- QCM</pre>
     }
 
     function calcGrade() {
-      const points = Math.min(100, Math.max(0, Number(document.getElementById('points').value || 0)));
-      const grade = 1 + 5 * (points / 100);
+      const points = Math.min(130, Math.max(0, Number(document.getElementById('points').value || 0)));
+      const grade = 1 + 5 * (points / 130);
       document.getElementById('grade').textContent = grade.toFixed(1);
       localStorage.setItem('arch_points', String(points));
     }
@@ -1038,7 +1239,139 @@ Evaluation &lt;|-- QCM</pre>
       });
     }
 
+
+    const DEFAULT_CORRECTOR_ENDPOINT = ''; // Exemple: https://architecture-correcteur.USER.workers.dev/correct
+
+    function getCorrectorEndpoint() {
+      return localStorage.getItem('arch_ai_endpoint') || DEFAULT_CORRECTOR_ENDPOINT;
+    }
+
+    function configureAI() {
+      const current = getCorrectorEndpoint();
+      const endpoint = prompt('URL du backend correcteur IA (/correct) :', current);
+      if (endpoint === null) return;
+      localStorage.setItem('arch_ai_endpoint', endpoint.trim());
+      alert(endpoint.trim() ? 'Endpoint IA enregistré.' : 'Endpoint IA vidé.');
+    }
+
+    function installAIButtons() {
+      document.querySelectorAll('textarea[data-q]').forEach(t => {
+        if (t.dataset.aiReady === '1') return;
+        t.dataset.aiReady = '1';
+
+        const actions = document.createElement('div');
+        actions.className = 'ai-actions';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'soft';
+        btn.textContent = 'Corriger cette réponse';
+        btn.addEventListener('click', () => correctOneAnswer(t, btn));
+
+        const result = document.createElement('div');
+        result.className = 'ai-result';
+        result.dataset.aiResultFor = t.dataset.q;
+
+        actions.appendChild(btn);
+        t.insertAdjacentElement('afterend', actions);
+        actions.insertAdjacentElement('afterend', result);
+      });
+    }
+
+    function getQuestionContext(textarea) {
+      const article = textarea.closest('.question');
+      const title = article?.querySelector('.q-title')?.textContent.trim() || textarea.dataset.q;
+      const points = article?.querySelector('.pts')?.textContent.trim() || '';
+      const clone = article?.querySelector('.q-body')?.cloneNode(true);
+      clone?.querySelectorAll('textarea, details, .ai-actions, .ai-result').forEach(el => el.remove());
+      const statement = clone?.textContent.replace(/\s+/g, ' ').trim() || '';
+      const expected = article?.querySelector('details')?.innerText.replace(/\s+/g, ' ').trim() || '';
+      return { id: textarea.dataset.q, title, points, statement, expected };
+    }
+
+    async function correctOneAnswer(textarea, button) {
+      const endpoint = getCorrectorEndpoint();
+      const result = document.querySelector(`[data-ai-result-for="${textarea.dataset.q}"]`);
+      const answer = textarea.value.trim();
+
+      if (!endpoint) {
+        result.className = 'ai-result error';
+        result.textContent = 'Aucun backend IA configuré. Clique sur “Configurer IA” et colle l’URL de ton Worker Cloudflare / endpoint Vercel.';
+        return;
+      }
+      if (!answer) {
+        result.className = 'ai-result warn';
+        result.textContent = 'Réponse vide : rien à corriger.';
+        return;
+      }
+
+      const oldText = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Correction...';
+      result.className = 'ai-result warn';
+      result.textContent = 'Correction IA en cours...';
+
+      try {
+        const payload = { question: getQuestionContext(textarea), answer };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${await res.text()}`);
+        }
+
+        const data = await res.json();
+        result.className = 'ai-result ok';
+        result.textContent = data.feedback || JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.className = 'ai-result error';
+        result.textContent = 'Erreur correcteur IA : ' + err.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = oldText;
+      }
+    }
+
+    async function correctAllAnswers() {
+      const filled = [...document.querySelectorAll('textarea[data-q]')].filter(t => t.value.trim());
+      if (!filled.length) {
+        alert('Aucune réponse remplie à corriger.');
+        return;
+      }
+      if (!confirm(`Corriger ${filled.length} réponse(s) ? Ça consomme des appels API.`)) return;
+      for (const textarea of filled) {
+        const button = textarea.parentElement.querySelector('.ai-actions button');
+        await correctOneAnswer(textarea, button);
+      }
+    }
+
+
+    function exportAnswers() {
+      const answers = [...document.querySelectorAll('textarea[data-q]')].map(t => ({
+        question: t.dataset.q,
+        answer: t.value
+      })).filter(x => x.answer.trim());
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        points: document.getElementById('points').value,
+        answers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reponses-architecture-logicielle.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
     loadAnswers();
+    installAIButtons();
   </script>
+
 
 </body></html>
